@@ -1,5 +1,6 @@
 const PLAN_PATH = '/api/routecast/plan'
 const PLAN_UPSTREAM = `https://bakenz03.onrender.com${PLAN_PATH}`
+const MAX_BODY_BYTES = 1024 * 1024
 
 export default {
   async fetch(request, env) {
@@ -20,11 +21,19 @@ export default {
       if (value !== null) headers.set(name, value)
     }
 
+    if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) {
+      return Response.json({ error: 'The request is too large.' }, { status: 413 })
+    }
+    const body = await request.arrayBuffer()
+    if (body.byteLength > MAX_BODY_BYTES) {
+      return Response.json({ error: 'The request is too large.' }, { status: 413 })
+    }
+
     try {
       const upstream = await fetch(PLAN_UPSTREAM, {
         method: 'POST',
         headers,
-        body: request.body,
+        body,
         redirect: 'error',
       })
       return new Response(upstream.body, {
@@ -34,7 +43,8 @@ export default {
           'Cache-Control': 'no-store',
         },
       })
-    } catch {
+    } catch (error) {
+      console.error('RouteCast upstream request failed', error)
       return Response.json({ error: 'The RouteCast planning service could not be reached. Try again shortly.' }, {
         status: 502,
         headers: { 'Cache-Control': 'no-store' },
