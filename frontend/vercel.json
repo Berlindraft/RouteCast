@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/routecast/plan", "destination": "https://bakenz03.onrender.com/api/routecast/plan" }
+  ]
+}
