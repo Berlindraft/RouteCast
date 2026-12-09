@@ -264,6 +264,11 @@ export default function App() {
         </section>
       </div>
     </main>
-    <footer className="footer">Routing by {plan.routing_profile?.replace(' standard driving', '') || 'OSRM'} · Forecasts by Open-Meteo</footer>
+    <footer className="footer">
+      Routing by {plan.routing_profile?.replace(' standard driving', '') || 'OSRM'} · {isExample
+        ? 'Simulated forecast'
+        : `Forecasts by ${plan.weather_source || 'Open-Meteo'}`}
+      {plan.weather_source?.includes('NOAA/NWS') && ' · NWS precipitation rates are averaged over forecast periods'}
+    </footer>
   </div>
 }
