@@ -45,7 +45,7 @@ export async function requestPlan(data, signal) {
   const payload = await response.json().catch(() => null)
   if (!response.ok || !payload?.routes) {
     throw new Error(payload?.error || (response.status === 404
-      ? 'The shared backend does not have the RouteCast endpoint deployed yet.'
+      ? 'The RouteCast planner endpoint is unavailable.'
       : 'The planner did not return a result. Try again shortly.'))
   }
   return payload

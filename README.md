@@ -2,24 +2,30 @@
 
 RouteCast compares road routes using the weather a driver is expected to encounter along the way. Enter a US origin and destination, departure time, time zone, cargo weight, and checkpoint spacing. The planner combines route geometry, estimated checkpoint arrival times, hourly weather, and load-specific risk. The map compares alternatives and provides a 48-hour forecast view.
 
-The React frontend lives here. The planner API is registered in the sibling `bakend3` FastAPI service as `POST /api/routecast/plan`. It uses the shared `X-App-ID` header, errors, CORS, rate limit, and container. The account-free route follows the existing public form pattern. There are no new backend environment variables or databases. This integration uses the shared FastAPI stack even though the assessment brief specifies Django.
+The React frontend lives in [`frontend/`](frontend/) and the standalone FastAPI planner lives in [`backend/`](backend/). The planner exposes `POST /api/routecast/plan` with `Content-Type: application/json` and `X-App-ID: routecast`. It runs without a database, credentials, or API keys.
+
+[Live app](https://routecast.pages.dev/)
 
 ## Run locally
 
-Start the shared backend from `pyvi/bakend3` using its existing local configuration.
+From the repository root, create and activate a virtual environment with Python 3.11 or later.
 
 ```powershell
-.\.venv\Scripts\python.exe -m cli.server.main
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements.txt
+python -m uvicorn main:create_app --factory --app-dir backend --port 8080
 ```
 
-Start the frontend from `pyvi/RouteCast/frontend`.
+On macOS or Linux, use `source .venv/bin/activate` to activate the environment. In a second terminal, start the frontend from the repository root with Node.js 22.12 or later.
 
 ```powershell
+cd frontend
 npm ci
 npm run dev
 ```
 
-Open [RouteCast on Vite](http://localhost:5173/). The development proxy reads the backend's existing `PORT`, defaulting to 8080. The opening Denver–Salt Lake City example uses real OSRM routes and simulated weather so the interface is usable while providers are unavailable. Select **Compare routes** for live forecasts.
+Open [RouteCast on Vite](http://localhost:5173/). Vite forwards planner requests to port 8080 by default. If you start Uvicorn on a different port, set the same `PORT` in the terminal before starting Vite. The opening Denver–Salt Lake City example uses real OSRM routes and simulated weather. Select **Compare routes** for live forecasts. Check the backend at [`/health`](http://127.0.0.1:8080/health).
 
 ## Planning model
 
@@ -31,10 +37,12 @@ Open [RouteCast on Vite](http://localhost:5173/). The development proxy reads th
 
 ## Deploy
 
-Deploy the RouteCast router with the existing `bakend3` Render service. On Cloudflare Pages, set the project root to `frontend`, build with `npm run build`, and publish `dist`. Vite copies the Pages Worker and route manifest to the output directory so `POST /api/routecast/plan` can reach Render. The included Vercel rewrite provides the same endpoint on Vercel.
+The live frontend forwards planner requests to the existing Render deployment. On Cloudflare Pages, set the project root to `frontend`, build with `npm run build`, and publish `dist`. Vite copies the Pages Worker and route manifest into the build.
+
+To host the standalone planner, start it from the repository root with `python -m uvicorn main:create_app --factory --app-dir backend --host 0.0.0.0 --port 8080`, using the port assigned by your host. Update the upstream URL in [the Pages Worker](frontend/public/_worker.js) or [Vercel rewrite](frontend/vercel.json) to point to that deployment.
 
 ## Checks and attribution
 
-Run `python -m pytest -q` in `bakend3` and `npm run lint` and `npm run build` in `frontend`.
+Install `requirements-dev.txt` in the backend environment, then run `python -m pytest -q` from `backend/`. Run `npm run lint` and `npm run build` from `frontend/`.
 
 Routing comes from [OSRM](https://routing.openstreetmap.de/about.html) and [Valhalla](https://valhalla.github.io/valhalla/) using data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Map services and data are available from the [U.S. Geological Survey, National Geospatial Program](https://www.usgs.gov/programs/national-geospatial-program/national-map). OpenStreetMap supplies fallback tiles. Forecast data comes from [Open-Meteo](https://open-meteo.com/) and the [NOAA/NWS National Digital Forecast Database](https://digital.weather.gov/xml/). The offline US city index comes from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Street-address geocoding uses the [US Census Geocoder](https://www.census.gov/data/developers/data-sets/Geocoding-services.html).

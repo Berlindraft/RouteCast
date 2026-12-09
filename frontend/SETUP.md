@@ -9,4 +9,4 @@ npm ci
 npm run dev
 ```
 
-Open [RouteCast on Vite](http://localhost:5173/). See the [project README](../README.md) for the shared backend and deployment configuration.
+Open [RouteCast on Vite](http://localhost:5173/). See the [project README](../README.md) to start the standalone backend and enable live plans.
