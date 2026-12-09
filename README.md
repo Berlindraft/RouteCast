@@ -30,7 +30,7 @@ Open [RouteCast on Vite](http://localhost:5173/). The development proxy reads th
 
 ## Deploy
 
-Deploy the new router with the existing `bakend3` Render service. The frontend can use the included Vercel rewrite from `/api/routecast/plan` to the existing Render host. Set the frontend root to `frontend`, the build command to `npm run build`, and the output directory to `dist`. The rewrite keeps requests same-origin in the browser and uses the existing backend origin and environment settings.
+Deploy the RouteCast router with the existing `bakend3` Render service. On Cloudflare Pages, set the project root to `frontend`, build with `npm run build`, and publish `dist`. Vite copies the Pages Worker and route manifest to the output directory so `POST /api/routecast/plan` can reach Render. The included Vercel rewrite provides the same endpoint on Vercel.
 
 ## Checks and attribution
 
