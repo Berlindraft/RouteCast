@@ -264,6 +264,6 @@ export default function App() {
         </section>
       </div>
     </main>
-    <footer className="footer">Routing by OSRM · Forecasts by Open-Meteo</footer>
+    <footer className="footer">Routing by {plan.routing_profile?.replace(' standard driving', '') || 'OSRM'} · Forecasts by Open-Meteo</footer>
   </div>
 }
