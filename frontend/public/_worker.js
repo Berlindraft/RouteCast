@@ -34,8 +34,11 @@ export default {
         method: 'POST',
         headers,
         body,
-        redirect: 'error',
+        redirect: 'manual',
       })
+      if (upstream.status >= 300 && upstream.status < 400) {
+        throw new Error('The planning service returned an unexpected redirect.')
+      }
       return new Response(upstream.body, {
         status: upstream.status,
         headers: {
